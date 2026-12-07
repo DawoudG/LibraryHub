@@ -1,0 +1,3 @@
+/api/*  https://libraryhub-api-5hvd.onrender.com/api/:splat  200
+/auth/* https://libraryhub-api-5hvd.onrender.com/auth/:splat 200
+/*      /index.html                                      200 
