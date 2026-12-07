@@ -28,7 +28,7 @@ const Home = () => {
         </Typography>
 
         <Typography variant="h6" sx={{ mb: 4 }}>
-          Manage, browse, and organize library books in one simple place.
+          Manage, browse, and organize library books in one simple cloud-connected place.
         </Typography>
 
         <Stack direction="row" spacing={2} justifyContent="center">
