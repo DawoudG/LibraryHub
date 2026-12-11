@@ -1,140 +1,63 @@
 import React, { useState, useEffect } from "react";
 import {
+  Box,
   Card,
-  CardActions,
   CardContent,
   Button,
   TextField,
   Typography,
-  Icon,
+  Alert,
+  Container,
+  Stack,
 } from "@mui/material";
+import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
 import auth from "../lib/auth-helper.js";
 import { read, update } from "./api-user.js";
 import { Navigate, useParams } from "react-router-dom";
 
 export default function EditProfile() {
   const { userId } = useParams();
-  const [values, setValues] = useState({
-    name: "",
-    password: "",
-    email: "",
-    open: false,
-    error: "",
-    NavigateToProfile: false,
-  });
+  const [values, setValues] = useState({ name: "", password: "", email: "", error: "", NavigateToProfile: false });
   const jwt = auth.isAuthenticated();
 
   useEffect(() => {
     const abortController = new AbortController();
-    const signal = abortController.signal;
-
-    read({ userId }, { t: jwt.token }, signal).then((data) => {
-      if (data?.error) {
-        setValues((prev) => ({ ...prev, error: data.error }));
-      } else {
-        setValues((prev) => ({ ...prev, name: data.name, email: data.email }));
-      }
+    read({ userId }, { t: jwt.token }, abortController.signal).then((data) => {
+      if (data?.error) setValues((prev) => ({ ...prev, error: data.error }));
+      else setValues((prev) => ({ ...prev, name: data.name, email: data.email }));
     });
-
     return () => abortController.abort();
   }, [userId]);
-  const clickSubmit = () => {
-    const user = {
-      name: values.name || undefined,
-      email: values.email || undefined,
-      password: values.password || undefined,
-    };
 
-update({ userId }, { t: jwt.token }, user).then((data) => {
-      if (data?.error) {
-        setValues((prev) => ({ ...prev, error: data.error }));
-      } else {
-        setValues((prev) => ({
-          ...prev,
-          userId: data._id,
-          NavigateToProfile: true,
-        }));
-      }
+  const clickSubmit = () => {
+    const user = { name: values.name || undefined, email: values.email || undefined, password: values.password || undefined };
+    update({ userId }, { t: jwt.token }, user).then((data) => {
+      if (data?.error) setValues((prev) => ({ ...prev, error: data.error }));
+      else setValues((prev) => ({ ...prev, userId: data._id, NavigateToProfile: true }));
     });
   };
 
-  const handleChange = (name) => (event) => {
-    setValues({ ...values, [name]: event.target.value });
-  };
-
-  if (values.NavigateToProfile) {
-    return <Navigate to={`/user/${values.userId}`} />;
-  }
-
+  const handleChange = (name) => (event) => setValues({ ...values, [name]: event.target.value });
+  if (values.NavigateToProfile) return <Navigate to={`/user/${values.userId}`} />;
 
   return (
-    <Card
-      sx={{
-        maxWidth: 600,
-        mx: "auto",
-        mt: 5,
-        textAlign: "center",
-        pb: 2,
-      }}
-    >
-      <CardContent>
-        <Typography variant="h6" sx={{ mt: 2, mb: 2, color: "text.primary" }}>
-          Edit Profile
-        </Typography>
-
-        <TextField
-          id="name"
-          label="Name"
-          value={values.name}
-          onChange={handleChange("name")}
-          margin="normal"
-          sx={{ mx: 1, width: 300 }}
-        />
-        <br />
-
-        <TextField
-          id="email"
-          type="email"
-          label="Email"
-          value={values.email}
-          onChange={handleChange("email")}
-          margin="normal"
-          sx={{ mx: 1, width: 300 }}
-        />
-        <br />
-
-        <TextField
-          id="password"
-          type="password"
-          label="Password"
-          value={values.password}
-          onChange={handleChange("password")}
-          margin="normal"
-          sx={{ mx: 1, width: 300 }}
-        />
-        <br />
-        {values.error && (
-          <Typography component="p" color="error" sx={{ mt: 1 }}>
-            <Icon color="error" sx={{ verticalAlign: "middle", mr: 1 }}>
-              error
-            </Icon>
-            {values.error}
-          </Typography>
-        )}
-      </CardContent>
-
-      <CardActions sx={{ justifyContent: "center" }}>
-        <Button
-          color="primary"
-          variant="contained"
-          onClick={clickSubmit}
-          sx={{ mb: 2 }}
-        >
-          Submit
-        </Button>
-      </CardActions>
-    </Card>
+    <Container maxWidth="sm" sx={{ py: { xs: 5, md: 8 } }}>
+      <Card>
+        <CardContent sx={{ p: { xs: 3, md: 5 } }}>
+          <Box sx={{ mb: 4 }}>
+            <Typography variant="overline" sx={{ color: "secondary.dark", fontWeight: 800, letterSpacing: 1.3 }}>Account Settings</Typography>
+            <Typography variant="h4">Edit Profile</Typography>
+            <Typography color="text.secondary" sx={{ mt: 1 }}>Update your LibraryHub account information.</Typography>
+          </Box>
+          <Stack spacing={2.2}>
+            <TextField id="name" label="Name" value={values.name} onChange={handleChange("name")} fullWidth />
+            <TextField id="email" type="email" label="Email" value={values.email} onChange={handleChange("email")} fullWidth />
+            <TextField id="password" type="password" label="New Password" value={values.password} onChange={handleChange("password")} fullWidth helperText="Leave blank to keep your current password." />
+            {values.error && <Alert severity="error">{values.error}</Alert>}
+            <Button variant="contained" size="large" startIcon={<SaveRoundedIcon />} onClick={clickSubmit}>Save Changes</Button>
+          </Stack>
+        </CardContent>
+      </Card>
+    </Container>
   );
 }
-
-

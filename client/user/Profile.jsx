@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from "react";
 import {
-  Paper,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemSecondaryAction,
-  ListItemText,
   Avatar,
-  IconButton,
-  Typography,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Container,
   Divider,
+  Stack,
+  Typography,
 } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import PersonIcon from "@mui/icons-material/Person";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import DeleteUser from "./DeleteUser";
 import auth from "../lib/auth-helper.js";
 import { read } from "./api-user.js";
@@ -27,71 +27,45 @@ export default function Profile() {
 
   useEffect(() => {
     const abortController = new AbortController();
-    const signal = abortController.signal;
-
-    read({ userId }, { t: jwt.token }, signal).then((data) => {
-      if (data && data.error) {
-        setRedirectToSignin(true);
-      } else {
-        setUser(data);
-      }
+    read({ userId }, { t: jwt.token }, abortController.signal).then((data) => {
+      if (data && data.error) setRedirectToSignin(true);
+      else setUser(data);
     });
-
     return () => abortController.abort();
   }, [userId]);
 
-  if (redirectToSignin) {
-    return (
-      <Navigate to="/signin" state={{ from: location.pathname }} replace />
-    );
-  }
+  if (redirectToSignin) return <Navigate to="/signin" state={{ from: location.pathname }} replace />;
+
+  const isOwnProfile = auth.isAuthenticated().user && auth.isAuthenticated().user._id === user._id;
 
   return (
-    <Paper
-      elevation={4}
-      sx={{
-        maxWidth: 600,
-        mx: "auto",
-        mt: 5,
-        p: 3,
-      }}
-    >
-      <Typography variant="h6" sx={{ mt: 3, mb: 2, color: "text.primary" }}>
-        Profile
-      </Typography>
-      <List dense>
-        <ListItem>
-          <ListItemAvatar>
-            <Avatar>
-              <PersonIcon />
-  </Avatar>
-          </ListItemAvatar>
-          <ListItemText primary={user.name} secondary={user.email} />
-          {auth.isAuthenticated().user &&
-            auth.isAuthenticated().user._id === user._id && (
-              <ListItemSecondaryAction>
-                <Link to={`/user/edit/${user._id}`}>
-                  <IconButton aria-label="Edit" color="primary">
-                    <EditIcon />
-                  </IconButton>
-                </Link>
-                <DeleteUser userId={user._id} />
-              </ListItemSecondaryAction>
-            )}
-        </ListItem>
-        <Divider />
-        <ListItem>
-          <ListItemText
-            primary={
-              user.created
-                ? `Joined: ${new Date(user.created).toDateString()}`
-                : "Loading..."
-            }
-          />
-        </ListItem>
-      </List>
-    </Paper>
+    <Container maxWidth="sm" sx={{ py: { xs: 5, md: 8 } }}>
+      <Card>
+        <Box sx={{ height: 100, background: "linear-gradient(120deg, #10263B, #2C5B7C)" }} />
+        <CardContent sx={{ px: { xs: 3, md: 4 }, pb: 4 }}>
+          <Avatar sx={{ width: 84, height: 84, bgcolor: "secondary.main", color: "#10263B", border: "5px solid white", mt: -5.5, mb: 2 }}>
+            <PersonRoundedIcon sx={{ fontSize: 40 }} />
+          </Avatar>
+          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2}>
+            <Box>
+              <Typography variant="h4">{user.name || "Profile"}</Typography>
+              <Typography color="text.secondary" sx={{ mt: 0.5 }}>{user.email}</Typography>
+            </Box>
+            {isOwnProfile && <Chip label="Your profile" color="primary" variant="outlined" />}
+          </Stack>
+          <Divider sx={{ my: 3 }} />
+          <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 800 }}>Member since</Typography>
+          <Typography sx={{ mt: 0.5 }}>
+            {user.created ? new Date(user.created).toDateString() : "Loading..."}
+          </Typography>
+          {isOwnProfile && (
+            <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>
+              <Button component={Link} to={`/user/edit/${user._id}`} variant="contained" startIcon={<EditRoundedIcon />}>Edit Profile</Button>
+              <DeleteUser userId={user._id} />
+            </Stack>
+          )}
+        </CardContent>
+      </Card>
+    </Container>
   );
 }
-
-

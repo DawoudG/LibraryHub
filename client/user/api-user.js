@@ -23,7 +23,7 @@ const create = async (user) => {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-  body: JSON.stringify(user),
+      body: JSON.stringify(user),
     });
     return await handleResponse(response);
   } catch (err) {
@@ -31,11 +31,15 @@ const create = async (user) => {
   }
 };
 
-const list = async (signal) => {
+const list = async ({ t }, signal) => {
   try {
     const response = await fetch(API_BASE, {
       method: "GET",
       signal,
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${t}`,
+      },
     });
     return await handleResponse(response);
   } catch (err) {
@@ -59,6 +63,7 @@ const read = async ({ userId }, { t }, signal) => {
     return handleError(err);
   }
 };
+
 const update = async ({ userId }, { t }, user) => {
   try {
     const response = await fetch(`${API_BASE}/${userId}`, {
@@ -93,4 +98,3 @@ const remove = async ({ userId }, { t }) => {
 };
 
 export { create, list, read, update, remove };
-
